@@ -16,3 +16,7 @@
 ## [v1.3] (2026-10-31)
 
 - Added optional S3 bucket ownership controls
+
+## [v2.0] (2026-12-28)
+
+- Support for AWS provider v6 (`>= 5.8, < 7.0`)

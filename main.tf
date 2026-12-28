@@ -1,6 +1,6 @@
 locals {
-  lifecycle_rules      = try(jsondecode(var.lifecycle_rules), var.lifecycle_rules)
-  cors_rules           = try(jsondecode(var.cors_rules), var.cors_rules)
+  lifecycle_rules = try(jsondecode(var.lifecycle_rules), var.lifecycle_rules)
+  cors_rules      = try(jsondecode(var.cors_rules), var.cors_rules)
 }
 
 resource "aws_s3_bucket" "vss" {
@@ -14,7 +14,7 @@ resource "aws_s3_bucket_object_lock_configuration" "vss" {
   bucket = aws_s3_bucket.vss.id
 
   dynamic "rule" {
-    for_each = try([var.object_lock_config],[])
+    for_each = try([var.object_lock_config], [])
     content {
       default_retention {
         mode = try(rule.value.mode, "COMPLIANCE")
@@ -25,7 +25,7 @@ resource "aws_s3_bucket_object_lock_configuration" "vss" {
 }
 
 resource "aws_s3_bucket_cors_configuration" "vss" {
-  count = length(local.cors_rules) > 0 ? 1 : 0
+  count  = length(local.cors_rules) > 0 ? 1 : 0
   bucket = aws_s3_bucket.vss.id
 
   dynamic "cors_rule" {
@@ -43,15 +43,15 @@ resource "aws_s3_bucket_cors_configuration" "vss" {
 }
 
 resource "aws_s3_bucket_notification" "vss_sqs" {
-  count = length(var.notification_sqs) > 0 ? 1 : 0
+  count  = length(var.notification_sqs) > 0 ? 1 : 0
   bucket = aws_s3_bucket.vss.id
 
   dynamic "queue" {
-    for_each = try([var.notification_sqs],[])
+    for_each = try([var.notification_sqs], [])
 
     content {
-      queue_arn = try(queue.value.queue_arn, null)
-      events = try(queue.value.events, null)
+      queue_arn     = try(queue.value.queue_arn, null)
+      events        = try(queue.value.events, null)
       filter_suffix = try(queue.value.filter_suffix, null)
     }
   }
@@ -60,16 +60,16 @@ resource "aws_s3_bucket_notification" "vss_sqs" {
 }
 
 resource "aws_s3_bucket_notification" "vss_lambda" {
-  count = length(var.notification_lambda) > 0 ? 1 : 0
+  count  = length(var.notification_lambda) > 0 ? 1 : 0
   bucket = aws_s3_bucket.vss.id
 
   dynamic "lambda_function" {
-    for_each = try([var.notification_lambda],[])
+    for_each = try([var.notification_lambda], [])
 
     content {
       lambda_function_arn = try(lambda_function.value.lambda_function_arn, null)
-      events = try(lambda_function.value.events, null)
-      filter_suffix = try(lambda_function.value.filter_suffix, null)
+      events              = try(lambda_function.value.events, null)
+      filter_suffix       = try(lambda_function.value.filter_suffix, null)
     }
   }
 
@@ -90,16 +90,16 @@ resource "aws_s3_bucket_public_access_block" "vss" {
 resource "aws_s3_bucket_policy" "vss" {
   bucket = aws_s3_bucket.vss.id
   policy = templatefile("${var.policy_path}/${var.name}.json", {
-    arn = "${aws_s3_bucket.vss.arn}"
+    arn     = "${aws_s3_bucket.vss.arn}"
     account = "${var.accountID}"
-    region = "${var.region}"
+    region  = "${var.region}"
   })
 
   depends_on = [aws_s3_bucket.vss]
 }
 
 resource "aws_s3_bucket_versioning" "vss" {
-  count = var.versioning_enabled ? 1 : 0
+  count  = var.versioning_enabled ? 1 : 0
   bucket = aws_s3_bucket.vss.id
   versioning_configuration {
     status = var.versioning_enabled ? "Enabled" : "Suspended"
@@ -109,7 +109,7 @@ resource "aws_s3_bucket_versioning" "vss" {
 }
 
 resource "aws_s3_bucket_logging" "vss" {
-  count = var.logging_bucket != "" ? 1 : 0
+  count  = var.logging_bucket != "" ? 1 : 0
   bucket = aws_s3_bucket.vss.id
 
   target_bucket = var.logging_bucket
@@ -130,7 +130,7 @@ resource "aws_s3_bucket_ownership_controls" "vss" {
 }
 
 resource "aws_s3_bucket_website_configuration" "vss" {
-  count = var.website_enabled && var.website_index_page != "" && var.website_error_page != "" ? 1 : 0
+  count  = var.website_enabled && var.website_index_page != "" && var.website_error_page != "" ? 1 : 0
   bucket = aws_s3_bucket.vss.id
 
   index_document {
@@ -145,7 +145,7 @@ resource "aws_s3_bucket_website_configuration" "vss" {
 }
 
 resource "aws_s3_bucket_server_side_encryption_configuration" "vss" {
-  count = var.encryption_enabled ? 1 : 0
+  count  = var.encryption_enabled ? 1 : 0
   bucket = aws_s3_bucket.vss.id
 
   rule {
@@ -162,10 +162,10 @@ resource "aws_s3_bucket_replication_configuration" "vss" {
   count  = var.replication_enabled ? 1 : 0
   bucket = aws_s3_bucket.vss.id
 
-  role   = var.replication_role
+  role = var.replication_role
   rule {
-    id = "${var.name}_replication"
-    status = var.replication_enabled ? "Enabled" : "Disabled"
+    id       = "${var.name}_replication"
+    status   = var.replication_enabled ? "Enabled" : "Disabled"
     priority = var.replication_priority
 
     source_selection_criteria {
@@ -178,8 +178,8 @@ resource "aws_s3_bucket_replication_configuration" "vss" {
     }
 
     destination {
-      bucket        = var.replication_dst_arn
-      account       = var.replication_dst_account
+      bucket  = var.replication_dst_arn
+      account = var.replication_dst_account
       access_control_translation {
         owner = "Destination"
       }
@@ -194,7 +194,7 @@ resource "aws_s3_bucket_replication_configuration" "vss" {
 }
 
 resource "aws_s3_bucket_lifecycle_configuration" "vss" {
-  count = length(local.lifecycle_rules) > 0 ? 1 : 0
+  count  = length(local.lifecycle_rules) > 0 ? 1 : 0
   bucket = aws_s3_bucket.vss.id
 
   dynamic "rule" {
@@ -212,7 +212,7 @@ resource "aws_s3_bucket_lifecycle_configuration" "vss" {
       }
 
       dynamic "filter" {
-        for_each = try([rule.value.filter],[])
+        for_each = try([rule.value.filter], [])
         content {
           and {
             object_size_greater_than = try(filter.value.object_size_greater_than, null)
@@ -234,8 +234,8 @@ resource "aws_s3_bucket_lifecycle_configuration" "vss" {
       dynamic "transition" {
         for_each = try(flatten([rule.value.transition]), [])
         content {
-          date = try(transition.value.date, null)
-          days = try(transition.value.days, null)
+          date          = try(transition.value.date, null)
+          days          = try(transition.value.days, null)
           storage_class = transition.value.storage_class
         }
       }

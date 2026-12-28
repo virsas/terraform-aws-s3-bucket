@@ -17,7 +17,7 @@ variable "object_lock_enabled" {
 }
 variable "object_lock_config" {
   description = "If you want to apply object lock to all newly created objects, please set the object lock configuration. E.g.: object_lock_config = { mode = \"COMPLIANCE\", days = 365 }. If this is set, all new object wont be possible to delete for 365 days."
-  type        = map
+  type        = map(any)
   default     = {}
 }
 variable "block_public_acls" {

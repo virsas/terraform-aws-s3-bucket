@@ -25,13 +25,13 @@ A Terraform module for managing [Amazon S3](https://docs.aws.amazon.com/AmazonS3
 | Name | Version |
 |------|---------|
 | <a name="requirement_terraform"></a> [terraform](#requirement\_terraform) | >= 1.0 |
-| <a name="requirement_aws"></a> [aws](#requirement\_aws) | >= 5.8, < 7.0 |
+| <a name="requirement_aws"></a> [aws](#requirement\_aws) | >= 6.0, < 7.0 |
 
 ## Providers
 
 | Name | Version |
 |------|---------|
-| <a name="provider_aws"></a> [aws](#provider\_aws) | >= 5.8, < 7.0 |
+| <a name="provider_aws"></a> [aws](#provider\_aws) | >= 6.0, < 7.0 |
 
 ---
 
@@ -63,7 +63,7 @@ Create a private, versioned, AES256 encrypted bucket with the default public acc
 
 ```hcl
 module "s3_bucket" {
-  source = "git::https://github.com/virsas/terraform-aws-s3-bucket.git?ref=v2.0"
+  source = "git::https://github.com/virsas/terraform-aws-s3-bucket.git?ref=v3.0"
 
   name      = "vss-application-data"
   accountID = "123456789012"
@@ -77,7 +77,7 @@ Encrypt the bucket with a customer managed KMS key, ship access logs to a dedica
 
 ```hcl
 module "s3_bucket_archive" {
-  source = "git::https://github.com/virsas/terraform-aws-s3-bucket.git?ref=v2.0"
+  source = "git::https://github.com/virsas/terraform-aws-s3-bucket.git?ref=v3.0"
 
   name      = "vss-application-archive"
   accountID = "123456789012"
@@ -130,7 +130,7 @@ Serve the bucket as a static website, relax the public access block so a public 
 
 ```hcl
 module "s3_bucket_website" {
-  source = "git::https://github.com/virsas/terraform-aws-s3-bucket.git?ref=v2.0"
+  source = "git::https://github.com/virsas/terraform-aws-s3-bucket.git?ref=v3.0"
 
   name      = "vss-application-website"
   accountID = "123456789012"
@@ -160,7 +160,7 @@ Create a write once read many bucket that locks every new object for a year, not
 
 ```hcl
 module "s3_bucket_compliance" {
-  source = "git::https://github.com/virsas/terraform-aws-s3-bucket.git?ref=v2.0"
+  source = "git::https://github.com/virsas/terraform-aws-s3-bucket.git?ref=v3.0"
 
   name      = "vss-application-compliance"
   accountID = "123456789012"
